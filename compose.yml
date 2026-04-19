@@ -1,0 +1,7 @@
+services:
+  moodle-generator:
+    build: .
+    container_name: moodle-plugin-generator
+    ports:
+      - "3000:3000"
+    restart: unless-stopped

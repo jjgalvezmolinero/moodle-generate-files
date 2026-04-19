@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Plugins Moodle</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+          <rect width="48" height="48" rx="12" fill="#f98012"/>
+          <text x="8" y="36" font-size="28" font-weight="bold" fill="white" font-family="Arial">M</text>
+        </svg>
+        <h1>Generador de Plugins <span>Moodle</span></h1>
+      </div>
+      <p class="subtitle">Crea el esqueleto de tu plugin con un solo clic</p>
+    </header>
+
+    <main>
+      <form id="generatorForm">
+        <div class="form-grid">
+
+          <!-- Tipo -->
+          <div class="field full">
+            <label>Tipo de plugin</label>
+            <div class="type-grid">
+              <label class="type-card">
+                <input type="radio" name="type" value="local" checked />
+                <span class="icon">🔌</span>
+                <span class="name">Plugin Local</span>
+                <span class="desc">Funcionalidad general sin actividad de curso</span>
+              </label>
+              <label class="type-card">
+                <input type="radio" name="type" value="mod" />
+                <span class="icon">📚</span>
+                <span class="name">Módulo (Activity)</span>
+                <span class="desc">Actividad dentro de un curso</span>
+              </label>
+              <label class="type-card">
+                <input type="radio" name="type" value="block" />
+                <span class="icon">🧩</span>
+                <span class="name">Bloque</span>
+                <span class="desc">Bloque lateral o de dashboard</span>
+              </label>
+              <label class="type-card">
+                <input type="radio" name="type" value="auth" />
+                <span class="icon">🔐</span>
+                <span class="name">Autenticación</span>
+                <span class="desc">Método de login personalizado</span>
+              </label>
+              <label class="type-card">
+                <input type="radio" name="type" value="theme" />
+                <span class="icon">🎨</span>
+                <span class="name">Tema</span>
+                <span class="desc">Tema visual hijo de otro tema</span>
+              </label>
+              <label class="type-card">
+                <input type="radio" name="type" value="filter" />
+                <span class="icon">🔍</span>
+                <span class="name">Filtro</span>
+                <span class="desc">Transforma contenido de texto</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Nombre técnico -->
+          <div class="field">
+            <label for="name">
+              Nombre técnico <span class="badge">snake_case</span>
+            </label>
+            <input type="text" id="name" name="name" placeholder="mi_plugin" required
+                   pattern="[a-z][a-z0-9_]*"
+                   title="Solo letras minúsculas, números y guiones bajos. Debe comenzar con letra." />
+            <small>Ej: <code>my_plugin</code>, <code>custom_auth</code>, <code>mi_tema</code></small>
+          </div>
+
+          <!-- Nombre completo -->
+          <div class="field">
+            <label for="fullname">Nombre completo</label>
+            <input type="text" id="fullname" name="fullname" placeholder="Mi Plugin Fantástico" required />
+            <small>Nombre legible que verán los usuarios</small>
+          </div>
+
+          <!-- Descripción -->
+          <div class="field full">
+            <label for="description">Descripción</label>
+            <textarea id="description" name="description" rows="3"
+                      placeholder="Describe qué hace este plugin…"></textarea>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════════
+               THEME BUILDER — visible sólo cuando type=theme
+          ════════════════════════════════════════════════════════════════ -->
+          <div class="field full hidden" id="themeBuilderWrapper">
+            <div class="theme-builder-panel">
+              <div class="theme-builder-panel-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2"/>
+                </svg>
+                Opciones del Tema
+              </div>
+              <div id="themeBuilderContainer"></div>
+            </div>
+          </div>
+
+          <!-- Versión -->
+          <div class="field">
+            <label for="moodle_version">Versión mínima de Moodle</label>
+            <select id="moodle_version" name="moodle_version">
+              <option value="4.4">Moodle 4.4 (2024042200)</option>
+              <option value="4.3">Moodle 4.3 (2023100900)</option>
+              <option value="4.2">Moodle 4.2 (2023042400)</option>
+              <option value="4.1" selected>Moodle 4.1 LTS (2022112800)</option>
+              <option value="4.0">Moodle 4.0 (2022041900)</option>
+              <option value="3.11">Moodle 3.11 (2021051700)</option>
+            </select>
+          </div>
+
+          <!-- Preview ruta -->
+          <div class="field">
+            <label>Ruta de instalación</label>
+            <div class="preview-box" id="previewBox">
+              <span class="preview-path" id="previewPath">local/mi_plugin/</span>
+            </div>
+          </div>
+
+        </div><!-- /form-grid -->
+
+        <div id="errorMsg" class="error-msg hidden"></div>
+
+        <button type="submit" class="btn-generate" id="submitBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Generar y Descargar ZIP
+        </button>
+      </form>
+
+      <section class="info-section">
+        <h2>¿Qué incluye cada tipo?</h2>
+        <div class="info-grid">
+          <div class="info-card">
+            <strong>🔌 Plugin Local</strong>
+            <ul>
+              <li>version.php</li>
+              <li>lang/en/local_*.php</li>
+              <li>index.php</li>
+              <li>db/access.php</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <strong>📚 Módulo Activity</strong>
+            <ul>
+              <li>version.php, lib.php</li>
+              <li>mod_form.php, view.php</li>
+              <li>db/install.xml</li>
+              <li>db/access.php</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <strong>🧩 Bloque</strong>
+            <ul>
+              <li>version.php</li>
+              <li>block_*.php</li>
+              <li>db/access.php</li>
+              <li>lang/en/block_*.php</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <strong>🔐 Auth</strong>
+            <ul>
+              <li>version.php</li>
+              <li>auth.php</li>
+              <li>settings.php</li>
+              <li>lang/en/auth_*.php</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <strong>🎨 Tema</strong>
+            <ul>
+              <li>version.php, config.php</li>
+              <li>lib.php + callbacks SCSS</li>
+              <li>settings.php (pestañas)</li>
+              <li>scss/pre.scss + post.scss</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <strong>🔍 Filtro</strong>
+            <ul>
+              <li>version.php</li>
+              <li>filter.php</li>
+              <li>db/filterdefaulton.php</li>
+              <li>lang/en/filter_*.php</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Generador de Plugins Moodle · GNU GPL v3 · Compatibles con Moodle 3.11+</p>
+    </footer>
+  </div>
+
+  <script src="/js/theme-builder.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
